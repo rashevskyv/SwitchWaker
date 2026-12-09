@@ -6848,6 +6848,14 @@ bool dCamera_c::manualCamera(s32 param_1) {
     } else {
         stickCY = dCamMath::rationalBezierRatio(mStickCPosYLast * 1.333333f, 2.0f);
     }
+#if TARGET_PC
+    // The analog camera (pc_controls.h) replaces both curves; flag 0x800000 mutes the C stick.
+    f32 rawX, rawY;
+    if (!chkFlag(0x800000) && pc_camera_stick(mPadId, &rawX, &rawY)) {
+        stickCX = pc_camera_invert_x() ? -rawX : rawX;
+        stickCY = pc_camera_invert_y() ? -rawY : rawY;
+    }
+#endif
 
     cush = val21;
     cushU = val21;

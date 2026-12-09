@@ -441,6 +441,7 @@ void applyDof(const char*, const char* v, void*) { pc_dof_set(strcmp(v, "0") != 
 void applyAniso(const char*, const char* v, void*) { pc_aniso_set(atoi(v)); }
 void applyCameraInvertX(const char*, const char* v, void*) { pc_camera_invert_x_set(strcmp(v, "1") == 0); }
 void applyCameraInvertY(const char*, const char* v, void*) { pc_camera_invert_y_set(strcmp(v, "1") == 0); }
+void applyCameraAnalog(const char*, const char* v, void*) { pc_camera_analog_set((float)atof(v)); }
 void applyAimRightStick(const char*, const char* v, void*) { pc_aim_right_stick_set(strcmp(v, "1") == 0); }
 void applyAimInvertY(const char*, const char* v, void*) { pc_aim_invert_y_set(strcmp(v, "1") == 0); }
 void applyAimGyro(const char*, const char* v, void*) { pc_aim_gyro_set(strcmp(v, "1") == 0); }
@@ -508,6 +509,8 @@ const PcSettingChoice kFbScale[] = {
 };
 const PcSettingChoice kAspect[] = {{"16:9", "16:9 (panorámica)", "16:9 (widescreen)"}, {"4:3", "4:3 (GameCube)"}};
 const PcSettingChoice kOnOff[] = {{"0", "Desactivado", "Off"}, {"1", "Activado", "On"}};
+const PcSettingChoice kCameraAnalog[] = {{"0", "Desactivada", "Off"}, {"0.5", "Lenta", "Slow"},
+                                         {"1", "Normal", "Normal"}, {"1.5", "Rápida", "Fast"}};
 const PcSettingChoice kGyroSens[] = {{"0.5", "x0,5", "x0.5"}, {"1", "x1"}, {"1.5", "x1,5", "x1.5"}, {"2", "x2"}, {"3", "x3"}};
 const PcSettingChoice kAniso[] = {{"1", "x1 (desactivado)", "x1 (off)"}, {"2", "x2"}, {"4", "x4"}, {"8", "x8"}, {"16", "x16"}};
 const PcSettingChoice kFxaa[] = {{"0", "Desactivado", "Off"}, {"1", "Suave", "Soft"},
@@ -615,6 +618,11 @@ const PcSettingDesc kBuiltins[] = {
      PC_SETTING_TAB_CONTROLS, 0, CHOICES(kOnOff), "0", applyCameraInvertY, nullptr, 2,
      "Invert camera vertically",
      "The C stick tilts the camera the other way vertically."},
+    {"COS_CAMERA_ANALOG", "Cámara analógica",
+     "La velocidad de la cámara sigue al stick derecho en todo su recorrido. Desactivada: como en la GameCube.",
+     PC_SETTING_TAB_CONTROLS, 0, CHOICES(kCameraAnalog), "0", applyCameraAnalog, nullptr, 2,
+     "Analog camera",
+     "The camera's speed follows the right stick over its whole travel. Off: as on the GameCube."},
     // Issue #23 (pc_controls.h): the button remap rows follow (orders 10-120).
     {"COS_AIM_RIGHT_STICK", "Apuntar con el stick derecho",
      "El stick C también apunta el arco, el gancho, el bumerán, el catalejo, la cámara y la vista en primera "

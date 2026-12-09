@@ -4,6 +4,9 @@
 
 #include "pc/pc_controls.h"
 
+#include <dolphin/pad.h>
+#include <cmath>
+
 #include <cstdlib>
 #include <cstring>
 #include <unistd.h>
@@ -16,6 +19,8 @@ int sAimRightStick = -1;
 int sAimInvertY = -1;
 int sShake = -1;
 int sHeatHaze = -1;
+float sAnalog = -1.0f;
+signed char sStick[4][2];
 
 int readFlag(const char* name) {
     const char* v = getenv(name);
@@ -50,6 +55,47 @@ void pc_camera_invert_x_set(int on) {
 
 void pc_camera_invert_y_set(int on) {
     sInvertY = on ? 1 : 0;
+}
+
+float pc_camera_analog(void) {
+    if (sAnalog < 0.0f) {
+        const char* v = getenv("COS_CAMERA_ANALOG");
+        sAnalog = v != nullptr ? std::fmax((float)atof(v), 0.0f) : 0.0f;
+    }
+    return sAnalog;
+}
+
+void pc_camera_analog_set(float speed) {
+    sAnalog = speed;
+}
+
+void pc_camera_stick_read(int pad, int x, int y) {
+    sStick[pad & 3][0] = (signed char)x;
+    sStick[pad & 3][1] = (signed char)y;
+    // Aurora cuts the first 24 % of the C stick (8000 of 32767); 3000 while the camera is analog.
+    if (PADDeadZones* dz = PADGetDeadZones(pad)) {
+        dz->substickDeadZone = pc_camera_analog() > 0.0f ? 3000 : 8000;
+    }
+}
+
+int pc_camera_stick(int pad, float* x, float* y) {
+    *x = *y = 0.0f;
+    const float speed = pc_camera_analog();
+    if (speed <= 0.0f) {
+        return 0;
+    }
+    const float rx = sStick[pad & 3][0] / 127.0f;
+    const float ry = sStick[pad & 3][1] / 127.0f;
+    const float len = std::sqrt(rx * rx + ry * ry);
+    constexpr float kDead = 0.13f; // the dead zone, of the travel
+    constexpr float kFull = 0.90f; // a worn stick still reaches it
+    if (len > kDead) {
+        const float t = std::fmin((len - kDead) / (kFull - kDead), 1.0f);
+        const float scale = std::pow(t, 1.5f) * speed / len; // finer near the centre
+        *x = rx * scale;
+        *y = ry * scale;
+    }
+    return 1;
 }
 
 int pc_aim_right_stick(void) {

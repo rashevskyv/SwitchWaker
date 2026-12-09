@@ -3,6 +3,8 @@
  *
  * COS_CAMERA_INVERT_X=1   the C stick's horizontal axis turns the camera the other way
  * COS_CAMERA_INVERT_Y=1   the C stick's vertical axis tilts the camera the other way
+ * COS_CAMERA_ANALOG=X     the camera follows the right stick over its whole travel; X is the speed
+ *                         (0.5, 1, 1.5), 0 (default) is the GameCube's response
  * COS_AIM_RIGHT_STICK=1   the C stick aims too (bow, hookshot, boomerang, first person...), issue #23
  * COS_AIM_INVERT_Y=1      aiming's vertical axis the other way: stick up aims up (GameCube: down)
  * COS_AIM_GYRO=1          the controller's gyroscope aims too, issue #25 (pc_gyro.cpp)
@@ -50,6 +52,13 @@ int pc_camera_invert_y(void);
 /* The options menu: set an axis (0 or 1). */
 void pc_camera_invert_x_set(int on);
 void pc_camera_invert_y_set(int on);
+/* The analog camera's speed (COS_CAMERA_ANALOG; 0: off), and its setter. */
+float pc_camera_analog(void);
+void pc_camera_analog_set(float speed);
+/* The right stick as PADRead returned it, before PADClamp (JUTGamePad::read, every frame). */
+void pc_camera_stick_read(int pad, int x, int y);
+/* That stick for the camera, -1..1 (positive right/up), speed applied: a round 13 % dead zone, full at 90 % of the travel. 0 while the option is off. */
+int pc_camera_stick(int pad, float* x, float* y);
 /* Nonzero when the C stick aims too (COS_AIM_RIGHT_STICK=1; off by default), and its setter. */
 int pc_aim_right_stick(void);
 void pc_aim_right_stick_set(int on);

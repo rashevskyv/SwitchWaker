@@ -9,6 +9,7 @@
 #include "math.h"
 #include "dolphin/os/OS.h"
 #if TARGET_PC
+#include "pc/pc_controls.h"
 #include "pc/pc_harness.h"
 #endif
 
@@ -68,6 +69,11 @@ u32 JUTGamePad::sRumbleSupported;
 /* 802C3980-802C3C14       .text read__10JUTGamePadFv */
 u32 JUTGamePad::read() {
     sRumbleSupported = PADRead(mPadStatus);
+#if TARGET_PC
+    for (int i = 0; i < 4; i++) {
+        pc_camera_stick_read(i, mPadStatus[i].substickX, mPadStatus[i].substickY);
+    }
+#endif
 
     PADClamp(mPadStatus);
 
