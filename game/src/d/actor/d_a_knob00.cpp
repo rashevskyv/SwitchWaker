@@ -20,7 +20,9 @@ const char daKnob00_c::M_arcname[] = "knob";
 void daKnob00_charactorExchange(char* password) {
     while (*password) {
         u8 chr = *password;
-        *password = std::tolower(chr);
+        // The Ukrainian translation stores Cyrillic as Latin-1 letters (A-grave = A, ...): fold those too,
+        // so the name-entry grid's capital page can type a password written in mixed case.
+        *password = (chr >= 0xC0 && chr <= 0xDE && chr != 0xD7) ? chr + 0x20 : chr == 0xB2 ? 0xB3 : std::tolower(chr);
         password++;
     }
 }
