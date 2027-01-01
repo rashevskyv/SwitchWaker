@@ -1,0 +1,3 @@
+New Game=Нова гра
+This data is corrupted.=Дані пошкоджено.
+Enter the password!=Введіть пароль!
