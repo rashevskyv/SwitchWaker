@@ -5,6 +5,11 @@
 #include "JSystem/J2DGraph/J2DTextBox.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "stdio.h"
+#if TARGET_PC
+#include "pc/game_hooks.h" // pc_mod_string: a translation mod's words for the title set here
+#else
+#define pc_mod_string(s) (s)
+#endif
 
 /* 80215E38-80215F64       .text __ct__9dNm_HIO_cFv */
 dNm_HIO_c::dNm_HIO_c() {
@@ -1427,7 +1432,7 @@ void dName_c::screenSet() {
 #if VERSION <= VERSION_JPN
         ((J2DTextBox*)titlePane.pane)->setString("合言葉入力");
 #elif VERSION == VERSION_USA
-        ((J2DTextBox*)titlePane.pane)->setString("Enter the password!");
+        ((J2DTextBox*)titlePane.pane)->setString(pc_mod_string("Enter the password!"));
 #else
         switch (dComIfGs_getPalLanguage()) {
         case 0:

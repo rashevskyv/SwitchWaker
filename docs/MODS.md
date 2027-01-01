@@ -22,6 +22,17 @@ other asset mods made for Dolphin work this way. Texture packs use the separate 
 - In the game: options menu, Sistema tab, one "Mod: <name>" row per mod. A switches it on or off (the
   same rename); the change applies at the next start.
 
+## Texts outside the disc files
+
+The game code writes a few texts itself. The disc's `main.dol` holds them, and the port ignores it.
+A mod replaces them in `mods/<mod name>/strings.txt`, one `English=text` line each:
+
+- `New Game` (file select, an empty slot)
+- `This data is corrupted.` (file select, a broken slot)
+- `Enter the password!` (the password screen)
+
+Write `text` in the bytes of the mod's fonts, not in UTF-8, and keep it under 48 bytes.
+
 ## How it works
 
 `pc_mods.cpp` (`loadMods`, right after `aurora_dvd_open`, before `loadAssets`) lists the files and

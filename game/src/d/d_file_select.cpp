@@ -20,6 +20,11 @@
 #include "m_Do/m_Do_hostIO.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include <stdio.h>
+#if TARGET_PC
+#include "pc/game_hooks.h" // pc_mod_string: a translation mod's words for the two texts set here
+#else
+#define pc_mod_string(s) (s)
+#endif
 
 dFs_HIO_c g_fsHIO;
 
@@ -3122,7 +3127,7 @@ void dFile_select_c::setSaveData() {
                 fontSize.mSizeY = field_0x38e0.mSizeY * g_fsHIO.field_0x54;
 
 #if VERSION > VERSION_JPN
-                strcpy(field_0x38f4[i], "New Game");
+                strcpy(field_0x38f4[i], pc_mod_string("New Game"));
 #endif
 
                 ((J2DTextBox*)pane[i]->pane)->setFontSize(fontSize);
@@ -3175,7 +3180,7 @@ void dFile_select_c::setSaveData() {
 #endif
 
 #if VERSION > VERSION_JPN
-            strcpy(field_0x38f4[i], "This data is corrupted.");
+            strcpy(field_0x38f4[i], pc_mod_string("This data is corrupted."));
 #endif
 
             ((J2DTextBox*)pane[i]->pane)->setFontSize(fontSize);
@@ -3239,7 +3244,7 @@ void dFile_select_c::setSaveData() {
                 fontSize.mSizeY = field_0x38e0.mSizeY * g_fsHIO.field_0x54;
 
 #if VERSION > VERSION_JPN
-                strcpy(field_0x38f4[i], "New Game");
+                strcpy(field_0x38f4[i], pc_mod_string("New Game"));
 #endif
 
                 ((J2DTextBox*)pane->pane)->setFontSize(fontSize);
@@ -3293,7 +3298,7 @@ void dFile_select_c::setSaveData() {
 #endif
 
 #if VERSION > VERSION_JPN
-            strcpy(field_0x38f4[i], "This data is corrupted.");
+            strcpy(field_0x38f4[i], pc_mod_string("This data is corrupted."));
 #endif
 
             ((J2DTextBox*)pane->pane)->setFontSize(fontSize);

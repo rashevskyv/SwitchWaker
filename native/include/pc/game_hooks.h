@@ -30,6 +30,11 @@ private:
     void* mObj;
 };
 
+/* ---- Texts the game code writes itself (d_file_select.cpp, d_name.cpp), pc_mods.cpp ----------- */
+
+/* What an enabled mod's strings.txt gives for `english`, else `english` (docs/MODS.md). */
+const char* pc_mod_string(const char* english);
+
 /* ---- The mist at a lower resolution (pc_gpu_opts.h), native/src/pc/game_hooks/pc_gpu_hooks.cpp --- */
 
 /* drawCloudShadow (d_kankyo_rain.cpp): draws the mist sprites, at a reduced resolution with

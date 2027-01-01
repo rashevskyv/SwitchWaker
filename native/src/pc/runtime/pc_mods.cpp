@@ -4,8 +4,10 @@
 // wins a path two mods both hold. A folder whose name starts with '.' or '_' is skipped (off).
 // Served through Aurora's overlay files (aurora_dvd_overlay_files), so the game's DVDOpen, JKR
 // archives and pc_assets.cpp all read the mod's copy. loadMods runs right after aurora_dvd_open.
+// <mod>/strings.txt replaces the few texts the game code writes itself (pc_mod_string).
 
 #include "pc_internal.h"
+#include "pc/game_hooks.h"
 
 #include <aurora/dvd.h>
 
@@ -32,6 +34,23 @@ std::vector<ModFile> sFiles;
 int sModCount = 0;
 std::string sRoot;
 std::vector<ModInfo> sMods;
+std::map<std::string, std::string> sStrings; // "New Game" -> the mod's bytes
+
+// Lines "English=text", the text already in the bytes of the disc's font. The game's smallest
+// text buffer holds 47 bytes, so a longer line is ignored.
+void readStrings(const std::string& path) {
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return;
+    char line[128];
+    while (fgets(line, sizeof(line), f)) {
+        line[strcspn(line, "\r\n")] = '\0';
+        char* eq = strchr(line, '=');
+        if (!eq || strlen(eq + 1) > 47) continue;
+        *eq = '\0';
+        sStrings[line] = eq + 1;
+    }
+    fclose(f);
+}
 
 bool isDir(const std::string& path) {
     struct stat st{};
@@ -59,7 +78,7 @@ std::string lower(std::string s) {
 // skipSys: a root-layout mod's sys/ (Dolphin's main.dol, boot.bin) is not a disc file
 void walk(const std::string& host, const std::string& disc, std::map<std::string, ModFile>& out, bool skipSys = false) {
     for (const std::string& name : listDir(host)) {
-        if (skipSys && lower(name) == "sys") continue;
+        if (skipSys && (lower(name) == "sys" || name == "strings.txt")) continue; // not disc files
         const std::string h = host + "/" + name;
         const std::string p = disc + "/" + name;
         struct stat st{};
@@ -113,6 +132,7 @@ void loadMods(const char* userPath) {
         const std::string src = isDir(dir + "/files") ? dir + "/files" : dir;
         const size_t before = files.size();
         walk(src, "", files, src == dir);
+        readStrings(dir + "/strings.txt");
         sModCount++;
         sMods.push_back({mod, true, true, files.size() - before});
         writef(STDERR_FILENO, "[cos] mods: %s (%zu files so far, +%zu)\n", mod.c_str(), files.size(),
@@ -165,3 +185,8 @@ bool setModEnabled(size_t index, bool on) {
 }
 
 } // namespace pc
+
+const char* pc_mod_string(const char* english) {
+    const auto it = pc::sStrings.find(english);
+    return it == pc::sStrings.end() ? english : it->second.c_str();
+}
